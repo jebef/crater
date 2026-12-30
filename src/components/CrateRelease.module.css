@@ -1,31 +1,3 @@
-.main {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-    background-color: rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(8px);
-}
-
-.container {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    position: relative;
-    width: 90%;
-    height: 95%;
-    overflow: hidden;
-}
-
-.cover-hub {
-    display: flex;
-    flex-direction: row;
-}
-
 .cover-button {
     display: flex;
     align-items: center;
@@ -37,80 +9,7 @@
     transition: all ease-in-out .3s;
 }
 .cover-button:hover {
+    cursor: crosshair;
     border-color: blueviolet;
     color: blueviolet;
-    cursor: crosshair;
 }
-
-.cover {
-    width: 250px;
-    height: 250px;
-    object-fit: cover;
-    padding-right: 15px;
-}
-
-.cover img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.pixel-img {
-    image-rendering: pixelated;
-}
-
-.close-button {
-    display: flex;
-    position: absolute;
-    top: 0;
-    right: 0px;
-    justify-content: center;
-    align-items: center;
-    width: 30px;
-    height: 30px;
-    border: thin solid whitesmoke;
-    color: whitesmoke;
-    transition: all ease-in-out .3s;
-}
-
-.close-button:hover {
-    border-color: crimson;
-    color: crimson;
-    cursor: crosshair;
-}
-
-.text-info {
-    color: whitesmoke;
-    font-size: 18px;
-    line-height: 1;
-    flex: 0 0 auto;
-}
-
-.track-list {
-    flex: 1 1 auto;
-    min-height: 0;
-    padding-bottom: 18px;
-    overflow-y: auto;
-    scrollbar-width: none;
-}
-
-.track-list::-webkit-scrollbar {
-    display: none;
-}
-
-.track {
-    color: whitesmoke;
-    font-size: 18px;
-    line-height: 1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: flex;
-}
-
-@media (min-width: 768px) {
-    .container {
-        width: 55%;
-    }
-}
-

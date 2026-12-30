@@ -27,3 +27,10 @@ dist-ssr
 .env*
 *.env
 *.env*
+
+# Discogs matching output and Python cache
+matches.csv
+__pycache__/
+
+# Supabase CLI local state
+supabase/.temp/

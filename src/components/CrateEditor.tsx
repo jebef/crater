@@ -1,18 +1,18 @@
 import { useState, useEffect } from "react";
 import { useCrate } from "../contexts/CrateContext";
-import { v4 as uuidv4 } from "uuid";
 import { supabase } from "../utils/supabase";
 import { useNavigate } from "react-router-dom";
 
 import AddRelease from "./AddRelease";
 import ReleaseGroupResult from "./ReleaseGroupResult";
-import type { ReleaseGroup, Crate } from "../../utils/types";
+import type { ReleaseGroup } from "../../utils/types";
 import styles from "./CrateEditor.module.css";
 
 export default function CrateEditor() {
     const { state, dispatch } = useCrate();
     const navigate = useNavigate();
-    const [error, setError] = useState(false);
+    const [error, setError] = useState("");
+    const [saving, setSaving] = useState(false);
     const [fadeInError, setFadeInError] = useState(false);
 
     const handleSubmit = async () => {
@@ -21,22 +21,19 @@ export default function CrateEditor() {
             state.releaseGroups.length !== 0;
 
         if (!complete) {
-            setError(true);
+            setError("please complete all fields before submitting");
             return;
         }
 
-        const key = uuidv4();
-        const crate: Crate = {
-            ...state,
-            key: key
-        }
+        if (saving) return;
+        setSaving(true);
         try {
-            // save crate to supa db 
-            await supabase.newCrate(crate);
-            // navigate to crate page 
+            // save crate to supa db, then navigate to its page 
+            const key = await supabase.newCrate(state);
             navigate(`/crate/${key}`);
-        } catch (err: any) {
-            console.log("Error saving crate!", err.message);
+        } catch (err) {
+            setSaving(false);
+            setError((err as Error).message);
         }
     }
 
@@ -47,7 +44,7 @@ export default function CrateEditor() {
             setTimeout(() => {
                 setFadeInError(false);
                 setTimeout(() => {
-                    setError(false);
+                    setError("");
                 }, 600);
             }, 3000);
         }
@@ -88,19 +85,7 @@ export default function CrateEditor() {
             />
                 {
                     state.releaseGroups.map((r: ReleaseGroup) => (
-                        <ReleaseGroupResult
-                            data={{
-                                mbid: r.mbid,
-                                title: r.title,
-                                type: r.type,
-                                coverUrl: r.coverUrl,
-                                artists: r.artists,
-                                tracks: r.tracks,
-                                firstReleaseYear: r.firstReleaseYear,
-                                labels: r.labels
-                            }}
-                            mode={0}
-                        />
+                        <ReleaseGroupResult key={r.id} data={r} mode={0} />
                     ))
                 }
             <AddRelease />
@@ -112,11 +97,11 @@ export default function CrateEditor() {
                         transition: "opacity 0.5s ease-in-out"
                     }}
                 >
-                    please complete all fields before submitting
+                    {error}
                 </div>
             }
             <div className={styles["submit-button"]} onClick={handleSubmit}>
-                fin
+                {saving ? "saving..." : "fin"}
             </div>
         </div>
     )

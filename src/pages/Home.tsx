@@ -1,6 +1,7 @@
 import styles from "./Home.module.css";
 import Header from "../components/Header";
 import CrateAnimation from "../components/CrateAnimation";
+import { DiscogsDisclaimer } from "../components/DiscogsCredit";
 import { useNavigate } from "react-router-dom";
 
 export default function Home() {
@@ -29,6 +30,10 @@ export default function Home() {
             <br></br>
             <div className={styles["text"]} >
                 tap the crate to get started
+            </div>
+            <br></br>
+            <div className={styles["text"]} style={{ fontSize: "12px", fontWeight: 400 }}>
+                <DiscogsDisclaimer />
             </div>
         </div>
     );

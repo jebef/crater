@@ -17,14 +17,14 @@ export default function ArtistResult({ data }: { data: Artist }) {
     return (
         <>
             <SearchResult
-                img={undefined}
+                img={data.imageUrl}
                 title={data.name}
-                subTitle={data.type}
+                subTitle={undefined}
                 onClick={handleClick}
                 mode={1}
             />
             { showReleases && 
-                <ArtistReleases mbid={data.mbid} name={data.name} handleClose={handleClose}/>
+                <ArtistReleases artistId={data.id} name={data.name} handleClose={handleClose}/>
             }
         </>
     )

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import MusicBrainzSearch from "./MusicBrainzSearch";
+import ReleaseSearch from "./ReleaseSearch";
 import styles from "./AddRelease.module.css";
 
 export default function AddRelease() {
@@ -25,7 +25,7 @@ export default function AddRelease() {
                 <div className={styles["add-button"]} style={{ opacity: "0" }} />
             </div>
 
-            { showSearch && <MusicBrainzSearch handleClose={handleCancelClick} /> }
+            { showSearch && <ReleaseSearch handleClose={handleCancelClick} /> }
         </>
     )
 }

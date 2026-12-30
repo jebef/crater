@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import CrateReleaseCollection from "./CrateReleaseCollection";
 import type { ReleaseGroup } from "../../utils/types";
+import DiscogsCredit from "./DiscogsCredit";
 import { Modal } from "../utils/Modal";
 import styles from "./CratePopup.module.css";
 
@@ -20,10 +21,10 @@ export default function CratePopup({ releases, handleClose }: { releases: Releas
                     <div className={styles["cancel-button"]} onClick={handleClose}>
                         -
                     </div>
-                    <br></br>
+                    <DiscogsCredit href="https://www.discogs.com" />
                     <div className={styles["releases"]}>
-                        {releases && releases.map((r: ReleaseGroup) =>
-                            <CrateReleaseCollection data={r} mode={1} />
+                        {releases && releases.map((r: ReleaseGroup, index) =>
+                            <CrateReleaseCollection key={index} data={r} mode={1} />
                         )}
                         <div style={{ height: "120px"}}></div>
                     </div>

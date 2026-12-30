@@ -5,15 +5,18 @@ import { Modal } from "./../utils/Modal";
 
 import ReleaseGroupResult from "./ReleaseGroupResult.tsx";
 import ArtistResult from "./ArtistResult.tsx";
+import DiscogsCredit from "./DiscogsCredit.tsx";
 
-import styles from "./MusicBrainzSearch.module.css";
+import styles from "./ReleaseSearch.module.css";
 
-export default function MusicBrainzSearch({ handleClose }: { handleClose: () => void }) {
+export default function ReleaseSearch({ handleClose }: { handleClose: () => void }) {
     const [query, setQuery] = useState("");
     const [queryType, setQueryType] = useState("release");
     const [artistResults, setArtistResults] = useState<Artist[]>([]);
     const [releaseGroupResults, setReleaseGroupResults] = useState<ReleaseGroup[]>([]);
     const [loading, setLoading] = useState(false);
+    const [message, setMessage] = useState("");
+    const [searched, setSearched] = useState("");
 
     const [selectType, setSelectType] = useState(false);
 
@@ -41,17 +44,27 @@ export default function MusicBrainzSearch({ handleClose }: { handleClose: () => 
     }
 
     const handleSearch = async () => {
-        if (!query) return;
+        if (!query.trim() || loading) return;
         setLoading(true);
+        setMessage("");
+        setSearched("");
+        setReleaseGroupResults([]);
+        setArtistResults([]);
         try {
+            let count;
             if (queryType === "release") {
-                const releaseGroups = (await supabase.searchMusicBrainzReleaseGroup(query, queryType));
+                const releaseGroups = await supabase.searchReleases(query);
                 setReleaseGroupResults(releaseGroups);
+                count = releaseGroups.length;
             } else {
-                const artists = (await supabase.searchMusicBrainzArtist(query));
+                const artists = await supabase.searchArtists(query);
                 setArtistResults(artists);
-                console.log(artistResults);
+                count = artists.length;
             }
+            if (count === 0) setMessage("no results found :(");
+            else setSearched(query);
+        } catch (err) {
+            setMessage((err as Error).message);
         } finally {
             setLoading(false);
         }
@@ -77,7 +90,7 @@ export default function MusicBrainzSearch({ handleClose }: { handleClose: () => 
                                         handleSearch();
                                     }
                                 }}
-                                placeholder="search releases..."
+                                placeholder={queryType === "release" ? "search releases..." : "search artists..."}
                             />
                             <div className={styles["search-type"]} onClick={handleTypeDropdownClick}>
                                 &lt;{queryType[0]}&gt;
@@ -110,16 +123,24 @@ export default function MusicBrainzSearch({ handleClose }: { handleClose: () => 
                             loading...
                         </div>
                     }
+                    {message &&
+                        <div style={{ fontSize: "18px" }}>
+                            {message}
+                        </div>
+                    }
+                    {searched &&
+                        <DiscogsCredit href={`https://www.discogs.com/search?${new URLSearchParams({ q: searched })}`} />
+                    }
                     {!loading &&
                         <div className={styles["results"]}>
                             {queryType === "release" &&
                                 releaseGroupResults.map((r: ReleaseGroup) => (
-                                    <ReleaseGroupResult data={r} mode={1} />
+                                    <ReleaseGroupResult key={r.id} data={r} mode={1} />
                                 ))
                             }
                             {queryType === "artist" &&
                                 artistResults.map((a: Artist) => (
-                                    <ArtistResult data={a} />
+                                    <ArtistResult key={a.id} data={a} />
                                 ))
                             }
                         </div>

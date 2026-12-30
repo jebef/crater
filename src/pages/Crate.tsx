@@ -26,60 +26,20 @@ export default function Crate() {
     }
 
     useEffect(() => {
-        async function fetchCrate() {
-            try {
-                const { data: crate, error: crateError } = await supabase.client
-                    .from("crates")
-                    .select("*")
-                    .eq("key", key)
-                    .single();
-
-                if (crateError) {
-                    console.error("Database error fetching crate:", crateError);
-                    setErrorMessage("Crate not found. Please check the URL.");
-                    return;
-                }
-
-                const { data: supaReleaseGroups, error: releaseGroupError } = await supabase.client
-                    .from("release_groups")
-                    .select("*")
-                    .eq("crate_id", crate.id)
-                    .order("index");
-
-                if (releaseGroupError) {
-                    console.error("Database error fetching releases:", releaseGroupError);
-                    setErrorMessage("Failed to load crate releases. Please try again.");
-                    return;
-                }
-
-                // Load releases sequentially to reduce rate limiting
-                const releaseGroups: ReleaseGroup[] = [];
-                for (const supaReleaseGroup of supaReleaseGroups) {
-                    try {
-                        const release = await supabase.fetchMusicBrainzReleaseGroup(supaReleaseGroup.mbid);
-                        releaseGroups.push(release);
-                    } catch (err: any) {
-                        console.error(`Failed to fetch release ${supaReleaseGroup.mbid}:`, err);
-                        // Continue loading other releases instead of failing completely
-                    }
-                }
-
-                if (releaseGroups.length === 0 && supaReleaseGroups.length > 0) {
-                    setErrorMessage("Failed to load releases. MusicBrainz may be temporarily unavailable.");
-                    return;
-                }
-
+        if (!key) return;
+        let cancelled = false;
+        supabase.getCrate(key)
+            .then(({ crate, releases }) => {
+                if (cancelled) return;
                 setCrate(crate);
-                setReleases(releaseGroups);
-            } catch (err) {
-                console.error("Error fetching crate data:", err);
-                setErrorMessage("An unexpected error occurred. Please try again.");
-            }
-        }
-
-        if (key) {
-            fetchCrate();
-        }
+                setReleases(releases);
+            })
+            .catch((err: Error) => {
+                if (!cancelled) setErrorMessage(err.message);
+            });
+        return () => {
+            cancelled = true;
+        };
     }, [key]);
 
     if (errorMessage) return <div className={styles["message"]}>{errorMessage}</div>;
