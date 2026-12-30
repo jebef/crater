@@ -1,18 +1,18 @@
 import { useState } from "react";
 import { Modal } from "../utils/Modal";
 import popupStyles from "./Footer.module.css";
-import styles from "./InfoButton.module.css";
+import styles from "./AboutButton.module.css";
 
 /*
     Opens the disclaimer that Discogs' API terms require the app to display
 */
-export default function InfoButton() {
+export default function AboutButton() {
     const [open, setOpen] = useState(false);
 
     return (
         <>
-            <button className={styles["info-button"]} aria-label="about this app" onClick={() => setOpen(true)}>
-                i
+            <button className={styles["about-button"]} onClick={() => setOpen(true)}>
+                about
             </button>
             {open &&
                 <Modal>

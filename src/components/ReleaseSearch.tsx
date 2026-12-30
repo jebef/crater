@@ -5,7 +5,6 @@ import { Modal } from "./../utils/Modal";
 
 import ReleaseGroupResult from "./ReleaseGroupResult.tsx";
 import ArtistResult from "./ArtistResult.tsx";
-import DiscogsCredit from "./DiscogsCredit.tsx";
 
 import styles from "./ReleaseSearch.module.css";
 
@@ -16,7 +15,6 @@ export default function ReleaseSearch({ handleClose }: { handleClose: () => void
     const [releaseGroupResults, setReleaseGroupResults] = useState<ReleaseGroup[]>([]);
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
-    const [searched, setSearched] = useState("");
 
     const [selectType, setSelectType] = useState(false);
 
@@ -47,7 +45,6 @@ export default function ReleaseSearch({ handleClose }: { handleClose: () => void
         if (!query.trim() || loading) return;
         setLoading(true);
         setMessage("");
-        setSearched("");
         setReleaseGroupResults([]);
         setArtistResults([]);
         try {
@@ -62,7 +59,6 @@ export default function ReleaseSearch({ handleClose }: { handleClose: () => void
                 count = artists.length;
             }
             if (count === 0) setMessage("no results found :(");
-            else setSearched(query);
         } catch (err) {
             setMessage((err as Error).message);
         } finally {
@@ -127,9 +123,6 @@ export default function ReleaseSearch({ handleClose }: { handleClose: () => void
                         <div style={{ fontSize: "18px" }}>
                             {message}
                         </div>
-                    }
-                    {searched &&
-                        <DiscogsCredit href={`https://www.discogs.com/search?${new URLSearchParams({ q: searched })}`} />
                     }
                     {!loading &&
                         <div className={styles["results"]}>

@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import ReleaseGroupResult from "./ReleaseGroupResult";
-import DiscogsCredit from "./DiscogsCredit";
 import { supabase } from "../utils/supabase";
 import type { ReleaseGroup } from "../../utils/types";
 import { Modal } from "../utils/Modal";
@@ -44,7 +43,7 @@ export default function ArtistReleases({ artistId, name, handleClose }: { artist
                     <div className={styles["cancel-button"]} onClick={handleClose}>
                         -
                     </div>
-                    <DiscogsCredit href={`https://www.discogs.com/artist/${artistId}`} />
+                    <br></br>
                     <div className={styles["releases"]}>
                         {releaseGroups.map((release: ReleaseGroup) =>
                             <ReleaseGroupResult key={release.id} data={release} mode={1} />

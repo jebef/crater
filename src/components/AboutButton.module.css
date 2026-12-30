@@ -1,0 +1,16 @@
+/* matches .text on the home page */
+.about-button {
+    all: unset;
+    flex: 0 0 auto;
+    padding: 4px 0px 4px 8px;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    color: black;
+    transition: all ease-in-out .3s;
+}
+.about-button:hover,
+.about-button:focus-visible {
+    cursor: crosshair;
+    color: blueviolet;
+}

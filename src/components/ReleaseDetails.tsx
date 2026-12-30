@@ -1,8 +1,6 @@
 import type { ReactNode } from "react";
 import type { ReleaseGroup } from "../../utils/types";
-import { discogsUrl } from "../utils/discogs";
 import CoverImage from "./CoverImage";
-import DiscogsCredit from "./DiscogsCredit";
 import styles from "./ReleasePopup.module.css";
 
 /*
@@ -44,7 +42,6 @@ export default function ReleaseDetails({ data, message, button, onClose }: {
                         \{data.type}
                     </div>
                 }
-                {!data.id.startsWith("mb:") && <DiscogsCredit href={discogsUrl(data.id)} />}
                 <div style={{ height: "18px", flex: "0 0 auto" }}></div>
                 {message && <div className={styles["text-info"]}>{message}</div>}
                 <div className={styles["track-list"]}>
