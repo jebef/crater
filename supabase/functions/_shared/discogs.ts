@@ -4,7 +4,7 @@
 import type { Artist, ArtistReleasesPage, Label, ReleaseGroup, Track } from "../../../utils/types.ts";
 
 const API = "https://api.discogs.com";
-const USER_AGENT = "Crater/2.0 +https://crater-lite.vercel.app";
+const USER_AGENT = "Crater/2.0 +https://crater.cool";
 const TIMEOUT_MS = 10_000;
 const RETRY_DELAY_MS = 2_000;
 const SEARCH_LIMIT = 25;

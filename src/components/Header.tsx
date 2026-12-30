@@ -1,7 +1,9 @@
+import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./Header.module.css";
 
-export default function Header() {
+// children sit at the right edge of the header
+export default function Header({ children }: { children?: ReactNode }) {
 
     const navigate = useNavigate();
 
@@ -10,8 +12,11 @@ export default function Header() {
     }
 
     return (
-        <div className={styles["container"]} onClick={handleClick}>
-            crater
+        <div className={styles["container"]}>
+            <div className={styles["title"]} onClick={handleClick}>
+                crater
+            </div>
+            {children}
         </div>
     );
 }

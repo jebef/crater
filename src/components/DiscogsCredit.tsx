@@ -8,12 +8,3 @@ export default function DiscogsCredit({ href }: { href: string }) {
         </div>
     );
 }
-
-export function DiscogsDisclaimer() {
-    return (
-        <>
-            This application uses Discogs’ API but is not affiliated with, sponsored or endorsed
-            by Discogs. ‘Discogs’ is a trademark of Zink Media, LLC.
-        </>
-    );
-}

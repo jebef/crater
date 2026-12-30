@@ -5,7 +5,7 @@ import re
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "Crater/2.0 +https://crater-lite.vercel.app"
+USER_AGENT = "Crater/2.0 +https://crater.cool"
 
 
 def env(name, *alternatives):
