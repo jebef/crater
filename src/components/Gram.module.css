@@ -7,6 +7,7 @@
     border: medium solid #152b4f;
     background-color: #89aae0;
     position: relative;
+    overflow: hidden; /* keeps the card's shape however long the message is */
 }
 
 .container:hover {
@@ -71,8 +72,13 @@
     display: block;
 }
 
-.message {
-    width: 100%;
+/* one sheet of the message, covering the card */
+.page {
+    position: absolute;
+    inset: 0;
+    background-color: #89aae0;
+    transform-origin: left;
+    box-shadow: 3px 0px 0px #152b4f; /* page edge: outside the card, so only seen mid-turn */
 }
 
 .crate-title {
@@ -81,23 +87,83 @@
     display: flex;
     justify-content: center;
     align-items: center;
+    text-align: center;
     color: whitesmoke;
     line-height: 1;
     font-size: 32px;
     padding: 15px;
 }
 
+/* a very long title must still leave room for the message */
+.crate-title span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
 .crate-description {
     box-sizing: border-box;
     width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     color: whitesmoke;
     line-height: 1;
     font-size: 20px;
     padding: 15px;
-    padding-top: 0px;
     text-align: justify;
-    /* text-align-last: justify; */
+    overflow-wrap: anywhere;
+}
+
+.first-page {
+    padding-top: 0px;
+}
+
+/* only used while measuring: leaves room for the arrows */
+.with-arrows {
+    padding-bottom: 46px;
+}
+
+/* the sentence carries on overleaf, so its last line is a full one */
+.continues {
+    text-align-last: justify;
+}
+
+/* larger than the visible square, so a near miss doesn't turn the card over */
+.arrow {
+    all: unset;
+    position: absolute;
+    bottom: 0;
+    padding: 8px;
+}
+.arrow:hover {
+    cursor: crosshair;
+}
+.arrow-previous {
+    left: 0;
+}
+.arrow-next {
+    right: 0;
+}
+
+.arrow-image {
+    box-sizing: border-box;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: thin solid whitesmoke;
+    color: whitesmoke;
+    transition: all ease-in-out .3s;
+}
+.arrow:focus-visible .arrow-image {
+    border-color: #152b4f;
+    color: #152b4f;
+}
+/* touch screens would keep the hover colour after a tap */
+@media (hover: hover) {
+    .arrow:hover .arrow-image {
+        border-color: #152b4f;
+        color: #152b4f;
+    }
 }
