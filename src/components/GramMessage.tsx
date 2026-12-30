@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
 import type { MouseEvent, RefObject } from "react";
 import { flushSync } from "react-dom";
+import HandNext from "/images/crater-hand-next.png";
 import { animate, HALF_TURN_MS } from "../utils/animate";
+import type { MessageLayout } from "../utils/useMessagePages";
 import styles from "./Gram.module.css";
 
 // Hidden copy of a page, used by useMessagePages to work out what fits
@@ -14,7 +16,7 @@ export function MessageMeasure({ title, measureRef }: { title: string, measureRe
     );
 }
 
-// Placeholder squares: swap the inner div for an <img> when the pixel art is ready
+// The art points right, so the previous arrow is mirrored in CSS
 function PageArrow({ direction, onClick }: { direction: "previous" | "next", onClick: () => void }) {
     const handleClick = (e: MouseEvent) => {
         e.stopPropagation(); // anywhere else on the card turns it over
@@ -27,7 +29,7 @@ function PageArrow({ direction, onClick }: { direction: "previous" | "next", onC
             aria-label={`${direction} page`}
             onClick={handleClick}
         >
-            <div className={styles["arrow-image"]}>{direction === "next" ? ">" : "<"}</div>
+            <img className={styles["arrow-image"]} src={HandNext} alt="" draggable={false} />
         </button>
     );
 }
@@ -35,9 +37,10 @@ function PageArrow({ direction, onClick }: { direction: "previous" | "next", onC
 /*
     The back of the card. `turning` is shared with the card so only one animation runs at a time.
 */
-export default function GramMessage({ title, pages, page, onPageChange, turning }: {
+export default function GramMessage({ title, pages, lineHeights, page, onPageChange, turning }: {
     title: string,
     pages: string[],
+    lineHeights: MessageLayout["lineHeights"],
     page: number,
     onPageChange: (page: number) => void,
     turning: RefObject<boolean>
@@ -81,6 +84,7 @@ export default function GramMessage({ title, pages, page, onPageChange, turning 
                     index === 0 && styles["first-page"],
                     index < pages.length - 1 && styles["continues"]
                 ].filter(Boolean).join(" ")}
+                style={lineHeights && { lineHeight: `${index === 0 ? lineHeights.first : lineHeights.rest}px` }}
             >
                 {pages[index]}
             </div>

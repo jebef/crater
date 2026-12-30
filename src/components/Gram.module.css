@@ -8,6 +8,13 @@
     background-color: #89aae0;
     position: relative;
     overflow: hidden; /* keeps the card's shape however long the message is */
+
+    /* one gap used everywhere on the back: text, hands and card edge */
+    --gap: 15px;
+    /* on-screen size of one art pixel in the front border, which is 150 of them
+       tall at 95% of the card's height (4/5 of its width) */
+    container-type: inline-size;
+    --art-pixel: calc(100cqw * 0.8 * 0.95 / 150);
 }
 
 .container:hover {
@@ -91,7 +98,7 @@
     color: whitesmoke;
     line-height: 1;
     font-size: 32px;
-    padding: 15px;
+    padding: var(--gap);
 }
 
 /* a very long title must still leave room for the message */
@@ -109,7 +116,7 @@
     color: whitesmoke;
     line-height: 1;
     font-size: 20px;
-    padding: 15px;
+    padding: var(--gap);
     text-align: justify;
     overflow-wrap: anywhere;
 }
@@ -120,7 +127,8 @@
 
 /* only used while measuring: leaves room for the arrows */
 .with-arrows {
-    padding-bottom: 46px;
+    /* gap, visible hand (11 art pixels tall), gap */
+    padding-bottom: calc(var(--gap) * 2 + var(--art-pixel) * 11);
 }
 
 /* the sentence carries on overleaf, so its last line is a full one */
@@ -128,42 +136,36 @@
     text-align-last: justify;
 }
 
-/* larger than the visible square, so a near miss doesn't turn the card over */
+/*
+    The hand is drawn on a 16x16 canvas with 1 blank art pixel on its right and 3 below.
+    Those are taken off the padding, so the gap is measured to the visible hand.
+    The padding also makes a near miss less likely to turn the card over.
+*/
 .arrow {
     all: unset;
+    box-sizing: content-box;
     position: absolute;
     bottom: 0;
-    padding: 8px;
+    width: calc(var(--art-pixel) * 16);
+    padding: 10px calc(var(--gap) - var(--art-pixel)) calc(var(--gap) - var(--art-pixel) * 3) 10px;
 }
 .arrow:hover {
     cursor: crosshair;
 }
+.arrow:focus-visible {
+    outline: thin solid #152b4f;
+    outline-offset: -4px;
+}
 .arrow-previous {
     left: 0;
+    transform: scaleX(-1);
 }
 .arrow-next {
     right: 0;
 }
 
 .arrow-image {
-    box-sizing: border-box;
-    width: 30px;
-    height: 30px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: thin solid whitesmoke;
-    color: whitesmoke;
-    transition: all ease-in-out .3s;
-}
-.arrow:focus-visible .arrow-image {
-    border-color: #152b4f;
-    color: #152b4f;
-}
-/* touch screens would keep the hover colour after a tap */
-@media (hover: hover) {
-    .arrow:hover .arrow-image {
-        border-color: #152b4f;
-        color: #152b4f;
-    }
+    display: block;
+    width: 100%;
+    image-rendering: pixelated;
 }

@@ -71,7 +71,7 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
 
     // kept here so the page is remembered while the card is turned over
     const [page, setPage] = useState(0);
-    const { pages, measureRef } = useMessagePages(crate.description ?? "");
+    const { pages, lineHeights, measureRef } = useMessagePages(crate.description ?? "");
     const currentPage = Math.min(page, pages.length - 1); // a resize can leave fewer pages
 
     const handleClick = async () => {
@@ -186,6 +186,7 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
                     <GramMessage
                         title={crate.title}
                         pages={pages}
+                        lineHeights={lineHeights}
                         page={currentPage}
                         onPageChange={setPage}
                         turning={turning}
