@@ -7,7 +7,6 @@
     border: medium solid #152b4f;
     background-color: #89aae0;
     position: relative;
-    transition: all 0.3s ease;
 }
 
 .container:hover {
@@ -70,6 +69,10 @@
     color: whitesmoke;
     font-size: clamp(1rem, 10cqw, 6rem);
     display: block;
+}
+
+.message {
+    width: 100%;
 }
 
 .crate-title {

@@ -1,8 +1,30 @@
 import { useRef, useState, useEffect } from "react";
+import { flushSync } from "react-dom";
 import Border from "/images/music-gram-border-3.png";
 import { useAutoFontSize } from "../utils/useAutoFontSize";
 import type { SupaCrate } from "../../utils/types";
 import styles from "./Gram.module.css";
+
+const HALF_TURN_MS = 500;
+const FADE_MS = 300;
+const MAX_RESIZE_MS = 900;
+
+// Runs an animation and holds its final frame until cancelled
+function animate(element: HTMLElement, keyframes: Keyframe[], duration: number, delay = 0): Animation {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return element.animate(keyframes, {
+        duration: reduceMotion ? 0 : duration,
+        delay: reduceMotion ? 0 : delay,
+        easing: "ease-in-out",
+        fill: "forwards"
+    });
+}
+
+// Longer messages get a little more time, so the card never lurches
+function resizeDuration(from: string, to: string): number {
+    const distance = Math.abs(parseFloat(to) - parseFloat(from));
+    return Math.min(MAX_RESIZE_MS, Math.max(HALF_TURN_MS, distance * 1.5));
+}
 
 export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
     const toNameRef = useRef<HTMLDivElement | null>(null);
@@ -64,18 +86,77 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
     const [showFront, setShowFront] = useState(true);
     const gramRef = useRef<HTMLDivElement | null>(null);
 
-    const handleClick = () => {
+    const messageRef = useRef<HTMLDivElement | null>(null);
+    const turning = useRef(false);
+
+    const height = (gram: HTMLElement) => getComputedStyle(gram).height;
+    const fold = (gram: HTMLElement, delay = 0) =>
+        animate(gram, [{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], HALF_TURN_MS, delay);
+    const unfold = (gram: HTMLElement) =>
+        animate(gram, [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], HALF_TURN_MS);
+    const resize = (gram: HTMLElement, from: string, to: string) =>
+        animate(gram, [{ height: from }, { height: to }], resizeDuration(from, to));
+
+    // Turn over, grow to fit the message, then fade the message in
+    const turnToBack = async (gram: HTMLElement) => {
+        const from = height(gram);
+        const folded = fold(gram);
+        await folded.finished;
+
+        flushSync(() => setShowFront(false));
+        const message = messageRef.current;
+        if (!message) return;
+        const to = height(gram);
+        const hidden = animate(message, [{ opacity: 0 }, { opacity: 0 }], 0);
+
+        // set only after measuring: a clipped card stops reporting its message's full height
+        gram.style.overflow = "hidden";
+        const animations = [unfold(gram), resize(gram, from, to)];
+        folded.cancel();
+        await Promise.all(animations.map(a => a.finished));
+        gram.style.overflow = "";
+        animations.forEach(a => a.cancel());
+
+        const shown = animate(message, [{ opacity: 0 }, { opacity: 1 }], FADE_MS);
+        hidden.cancel();
+        await shown.finished;
+        shown.cancel();
+    }
+
+    // The same in reverse: fade the message out, shrink while turning, show the names
+    const turnToFront = async (gram: HTMLElement) => {
+        const message = messageRef.current;
+        if (!message) return;
+        await animate(message, [{ opacity: 1 }, { opacity: 0 }], FADE_MS).finished;
+
+        const from = height(gram);
+        message.style.display = "none";
+        const to = height(gram);
+        message.style.display = "";
+
+        gram.style.overflow = "hidden";
+        // finish folding as the shrinking finishes, so the card is never gone for long
+        const animations = [fold(gram, resizeDuration(from, to) - HALF_TURN_MS), resize(gram, from, to)];
+        await Promise.all(animations.map(a => a.finished));
+        gram.style.overflow = "";
+
+        flushSync(() => setShowFront(true));
+        const unfolded = unfold(gram);
+        animations.forEach(a => a.cancel());
+        await unfolded.finished;
+        unfolded.cancel();
+    }
+
+    const handleClick = async () => {
         const gram = gramRef.current;
+        if (!gram || turning.current) return;
 
-        if (!gram) return;
-
-        gram.style.transform = "scaleX(0)";
-        gram.style.transition = "transform 0.5s ease-in-out";
-
-        setTimeout(() => {
-            gram.style.transform = "scaleX(1)";
-            setShowFront(!showFront);
-        }, 500);
+        turning.current = true;
+        try {
+            await (showFront ? turnToBack(gram) : turnToFront(gram));
+        } finally {
+            turning.current = false;
+        }
     }
 
     return (
@@ -170,14 +251,14 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
                     </>
                 }
                 {!showFront &&
-                    <>
+                    <div className={styles["message"]} ref={messageRef}>
                         <div className={styles["crate-title"]}>
                             {crate.title.toUpperCase()}
                         </div>
                         <div className={styles["crate-description"]}>
                             {crate.description}
                         </div>
-                    </>
+                    </div>
                 }
             </div>
         </>
