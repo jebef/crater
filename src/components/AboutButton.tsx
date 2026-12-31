@@ -56,7 +56,7 @@ export default function AboutButton() {
                             <div className={`${popupStyles["popup-text"]} ${styles["about-text"]}`}>
                                 <p style={{ color: "rgb(0,255,0)", display: "flex", justifyContent: "space-between" }}>
                                     <span>v2.0</span>
-                                    <span>12/30/26</span>
+                                    {/* <span>12/30/26</span> */}
                                 </p>
                                 <p>
                                     Crater is a free web app where users can build and share digital music grams
