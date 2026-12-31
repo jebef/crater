@@ -14,3 +14,30 @@
     cursor: crosshair;
     color: blueviolet;
 }
+
+/* scrolls on screens too short to show it all */
+.about-text {
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.about-text p {
+    margin: 0px 0px 24px;
+}
+
+.email-button {
+    all: unset;
+    color: blueviolet;
+}
+.email-button:hover {
+    cursor: crosshair;
+}
+.email-button:focus-visible {
+    text-decoration: underline;
+}
+
+/* holds its line while empty so the text doesn't shift */
+.copy-message {
+    min-height: 24px;
+    transition: opacity 0.5s ease-in-out;
+}
