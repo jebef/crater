@@ -21,13 +21,28 @@ from common import USER_AGENT, clean_name, release_type, select_all, supabase
 SITE = "https://data.discogs.com/"
 CHUNK = 1 << 20
 MAX_RETRIES = 8
+LISTING_TRIES = 5  # waits 15s, 30s, 60s, 120s
+
+
+def fetch_page(request):
+    """The site sometimes refuses a request that works moments later, so wait and try again."""
+    for attempt in range(1, LISTING_TRIES + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read().decode()
+        except (urllib.error.URLError, OSError) as error:
+            if attempt == LISTING_TRIES:
+                raise
+            wait = 15 * 2 ** (attempt - 1)
+            print(f"Could not list the dumps ({error}); retrying in {wait}s", flush=True)
+            time.sleep(wait)
 
 
 def latest_dump(kind):
     """Return (url, date) of the newest dump of this kind."""
     for year in (date.today().year, date.today().year - 1):
         request = urllib.request.Request(f"{SITE}?prefix=data/{year}/", headers={"User-Agent": USER_AGENT})
-        page = urllib.request.urlopen(request, timeout=30).read().decode()
+        page = fetch_page(request)
         dates = re.findall(rf"discogs_(\d{{8}})_{kind}\.xml\.gz", page)
         if dates:
             d = max(dates)
