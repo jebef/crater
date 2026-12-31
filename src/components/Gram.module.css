@@ -119,6 +119,7 @@
     padding: var(--gap);
     text-align: justify;
     overflow-wrap: anywhere;
+    white-space: pre-line; /* keeps the line breaks people type */
 }
 
 .first-page {
