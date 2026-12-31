@@ -1,6 +1,7 @@
 import styles from "./Home.module.css";
 import Header from "../components/Header";
 import CrateAnimation from "../components/CrateAnimation";
+import AboutButton from "../components/AboutButton";
 import { useNavigate } from "react-router-dom";
 
 export default function Home() {
@@ -12,7 +13,9 @@ export default function Home() {
 
     return (
         <div className={styles["container"]}>
-            <Header />
+            <Header>
+                <AboutButton />
+            </Header>
             <div className={styles["animation-container"]}>
                 <CrateAnimation handleClick={handleCrateClick} />
             </div> 

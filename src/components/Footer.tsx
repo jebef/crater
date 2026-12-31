@@ -65,7 +65,7 @@ export default function Footer() {
                             </div>
                             <div style={{ height: "12px" }} />
                             <div style={{ textAlign: "center", color: "blueviolet" }}>
-                                https://crater-lite.vercel.app/crate/<span style={{ color: "rgb(0,255,0)" }}>KEY</span>
+                                https://crater.cool/crate/<span style={{ color: "rgb(0,255,0)" }}>KEY</span>
                             </div>
                             <div style={{ height: "12px" }} />
                             <div className={styles["popup-text"]}>

@@ -26,7 +26,7 @@ export default function CrateReleaseCollection({ data, mode }: { data: ReleaseGr
     return (
         <>
             <SearchResult
-                img={data.coverUrl}
+                img={data.thumbUrl || data.coverUrl}
                 title={data.title}
                 subTitle={subTitle}
                 onClick={handleClick}

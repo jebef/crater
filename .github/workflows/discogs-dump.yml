@@ -1,0 +1,32 @@
+name: Import Discogs dump
+
+# Gives releases in new crates their permanent text from Discogs' monthly CC0 dumps.
+# Needs repository secrets SUPABASE_URL and SUPABASE_SECRET_KEY.
+on:
+  schedule:
+    - cron: "17 9 * * 1"   # masters: weekly (~600 MB)
+    - cron: "17 10 4 * *"  # masters, then releases: monthly (~11 GB)
+  workflow_dispatch:
+    inputs:
+      include_releases:
+        description: Also scan the large releases dump
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency: discogs-dump
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/discogs/import_dump.py masters
+      - if: github.event.schedule == '17 10 4 * *' || inputs.include_releases
+        run: python3 scripts/discogs/import_dump.py releases

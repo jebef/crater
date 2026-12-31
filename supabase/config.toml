@@ -366,3 +366,28 @@ entrypoint = "./functions/fetch-release-group/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/fetch-release-group/*.html" ]
+
+# These check the publishable key themselves (see _shared/handler.ts)
+[functions.discogs-search]
+enabled = true
+verify_jwt = false
+import_map = "./functions/discogs-search/deno.json"
+entrypoint = "./functions/discogs-search/index.ts"
+
+[functions.discogs-artist-releases]
+enabled = true
+verify_jwt = false
+import_map = "./functions/discogs-artist-releases/deno.json"
+entrypoint = "./functions/discogs-artist-releases/index.ts"
+
+[functions.discogs-release]
+enabled = true
+verify_jwt = false
+import_map = "./functions/discogs-release/deno.json"
+entrypoint = "./functions/discogs-release/index.ts"
+
+[functions.get-crate]
+enabled = true
+verify_jwt = false
+import_map = "./functions/get-crate/deno.json"
+entrypoint = "./functions/get-crate/index.ts"

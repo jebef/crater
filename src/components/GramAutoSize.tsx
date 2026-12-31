@@ -1,6 +1,10 @@
 import { useRef, useState, useEffect } from "react";
+import { flushSync } from "react-dom";
 import Border from "/images/music-gram-border-3.png";
 import { useAutoFontSize } from "../utils/useAutoFontSize";
+import { animate, HALF_TURN_MS } from "../utils/animate";
+import { useMessagePages } from "../utils/useMessagePages";
+import GramMessage, { MessageMeasure } from "./GramMessage";
 import type { SupaCrate } from "../../utils/types";
 import styles from "./Gram.module.css";
 
@@ -63,19 +67,31 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
 
     const [showFront, setShowFront] = useState(true);
     const gramRef = useRef<HTMLDivElement | null>(null);
+    const turning = useRef(false);
 
-    const handleClick = () => {
+    // kept here so the page is remembered while the card is turned over
+    const [page, setPage] = useState(0);
+    const { pages, lineHeights, measureRef } = useMessagePages(crate.description ?? "");
+    const currentPage = Math.min(page, pages.length - 1); // a resize can leave fewer pages
+
+    const handleClick = async () => {
         const gram = gramRef.current;
+        if (!gram || turning.current) return;
 
-        if (!gram) return;
-
-        gram.style.transform = "scaleX(0)";
-        gram.style.transition = "transform 0.5s ease-in-out";
-
-        setTimeout(() => {
-            gram.style.transform = "scaleX(1)";
-            setShowFront(!showFront);
-        }, 500);
+        turning.current = true;
+        try {
+            const flat = { transform: "scaleX(1)" };
+            const edgeOn = { transform: "scaleX(0)" };
+            const folded = animate(gram, [flat, edgeOn], HALF_TURN_MS);
+            await folded.finished;
+            flushSync(() => setShowFront(!showFront));
+            const unfolded = animate(gram, [edgeOn, flat], HALF_TURN_MS);
+            folded.cancel();
+            await unfolded.finished;
+            unfolded.cancel();
+        } finally {
+            turning.current = false;
+        }
     }
 
     return (
@@ -109,12 +125,9 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
             <div
                 className={styles["container"]}
                 ref={gramRef}
-                style={{
-                    flexDirection: showFront ? "row" : "column",
-                    justifyContent: showFront ? "space-between" : "flex-start"
-                }}
                 onClick={handleClick}
             >
+                <MessageMeasure title={crate.title} measureRef={measureRef} />
                 {showFront &&
                     <>
                         <img className={styles["border-img"]} src={Border} />
@@ -170,14 +183,14 @@ export default function GramAutoSize({ crate }: { crate: SupaCrate }) {
                     </>
                 }
                 {!showFront &&
-                    <>
-                        <div className={styles["crate-title"]}>
-                            {crate.title.toUpperCase()}
-                        </div>
-                        <div className={styles["crate-description"]}>
-                            {crate.description}
-                        </div>
-                    </>
+                    <GramMessage
+                        title={crate.title}
+                        pages={pages}
+                        lineHeights={lineHeights}
+                        page={currentPage}
+                        onPageChange={setPage}
+                        turning={turning}
+                    />
                 }
             </div>
         </>

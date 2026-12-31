@@ -1,5 +1,5 @@
 import styles from "./SearchResult.module.css";
-import QuestionMark from "/images/question-mark.png";
+import CoverImage from "./CoverImage";
 
 interface SearchResultParams {
     img: string | undefined;
@@ -10,13 +10,10 @@ interface SearchResultParams {
 }
 
 export default function SearchResult({ img, title, subTitle, onClick, mode }: SearchResultParams) {
-    const imgSrc = img || QuestionMark;
-    const imgClass = img ? "img" : "pixel-img";
-
     return (
         <div className={`${styles["result-item"]} ${mode === 0 ? styles["result-item--editor"] : ""}`} onClick={onClick}>
             <div className={styles["cover"]}>
-                <img className={styles[`${imgClass}`]} src={imgSrc} />
+                <CoverImage src={img} className={styles["img"]} pixelClassName={styles["pixel-img"]} />
             </div>
             <div className={styles["info"]}>
                 <div 

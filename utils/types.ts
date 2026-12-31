@@ -1,18 +1,16 @@
 export type Artist = {
-    mbid: string;
+    id: number;         // Discogs artist id, 0 when unknown
     name: string;
-    type: string;   // "Person" | "Group" | "Orchestra" | "Choir" | "Character" | "Other"
+    imageUrl?: string;  // only set on artist search results
 }
 
 export type Track = {
-    mbid: string;
-    "number": number;
+    position: string;   // "1", "A1", ...
     title: string;
-    length: number;
+    duration: string;   // "4:44", or "" when Discogs has none
 }
 
 export type Label = {
-    mbid: string;
     name: string;
 }
 
@@ -21,24 +19,7 @@ export interface ReleasePopupProps {
     onClose: () => void;
 }
 
-export type SupaReleaseGroup = {
-    id?: number;
-    crate_id: number;
-    mbid: string;
-    index: number;
-}
-
-export type SupaNote = {
-    id?: number;
-    crate_id: number;
-    content: string;
-    index: number;
-}
-
 export type SupaCrate = {
-    id?: number;
-    key: string;
-    private_key?: string;
     title: string;
     to_name: string;
     from_name: string;
@@ -46,14 +27,21 @@ export type SupaCrate = {
 }
 
 export type ReleaseGroup = {
-    mbid: string;
+    id: string;         // "master:123", "release:456", or "mb:<mbid>" for unmatched older entries
     title: string;
-    type: string;
-    coverUrl: string;
+    type: string;       // "Album" | "EP" | "Single" | ""
+    coverUrl: string;   // large image, for popups
+    thumbUrl: string;   // small image, for lists
     artists: Artist[];
     firstReleaseYear: string;
     tracks: Track[];
     labels: Label[];
+    hasDetails: boolean; // false for search results, which carry no tracks
+}
+
+export type ArtistReleasesPage = {
+    results: ReleaseGroup[];
+    next: string | null; // cursor for the next page
 }
 
 export type ReleaseNote = {
@@ -62,9 +50,6 @@ export type ReleaseNote = {
 }
 
 export type Crate = {
-    id?: number;
-    key: string;
-    privateKey?: string;
     title: string;
     toName: string;
     fromName: string;

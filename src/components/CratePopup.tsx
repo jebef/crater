@@ -22,8 +22,8 @@ export default function CratePopup({ releases, handleClose }: { releases: Releas
                     </div>
                     <br></br>
                     <div className={styles["releases"]}>
-                        {releases && releases.map((r: ReleaseGroup) =>
-                            <CrateReleaseCollection data={r} mode={1} />
+                        {releases && releases.map((r: ReleaseGroup, index) =>
+                            <CrateReleaseCollection key={index} data={r} mode={1} />
                         )}
                         <div style={{ height: "120px"}}></div>
                     </div>

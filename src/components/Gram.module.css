@@ -7,7 +7,14 @@
     border: medium solid #152b4f;
     background-color: #89aae0;
     position: relative;
-    transition: all 0.3s ease;
+    overflow: hidden; /* keeps the card's shape however long the message is */
+
+    /* one gap used everywhere on the back: text, hands and card edge */
+    --gap: 15px;
+    /* on-screen size of one art pixel in the front border, which is 150 of them
+       tall at 95% of the card's height (4/5 of its width) */
+    container-type: inline-size;
+    --art-pixel: calc(100cqw * 0.8 * 0.95 / 150);
 }
 
 .container:hover {
@@ -72,29 +79,93 @@
     display: block;
 }
 
+/* one sheet of the message, covering the card */
+.page {
+    position: absolute;
+    inset: 0;
+    background-color: #89aae0;
+    transform-origin: left;
+    box-shadow: 3px 0px 0px #152b4f; /* page edge: outside the card, so only seen mid-turn */
+}
+
 .crate-title {
     box-sizing: border-box;
     width: 100%;
     display: flex;
     justify-content: center;
     align-items: center;
+    text-align: center;
     color: whitesmoke;
     line-height: 1;
     font-size: 32px;
-    padding: 15px;
+    padding: var(--gap);
+}
+
+/* a very long title must still leave room for the message */
+.crate-title span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
 }
 
 .crate-description {
     box-sizing: border-box;
     width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     color: whitesmoke;
     line-height: 1;
     font-size: 20px;
-    padding: 15px;
-    padding-top: 0px;
+    padding: var(--gap);
     text-align: justify;
-    /* text-align-last: justify; */
+    overflow-wrap: anywhere;
+}
+
+.first-page {
+    padding-top: 0px;
+}
+
+/* only used while measuring: leaves room for the arrows */
+.with-arrows {
+    /* gap, visible hand (11 art pixels tall), gap */
+    padding-bottom: calc(var(--gap) * 2 + var(--art-pixel) * 11);
+}
+
+/* the sentence carries on overleaf, so its last line is a full one */
+.continues {
+    text-align-last: justify;
+}
+
+/*
+    The hand is drawn on a 16x16 canvas with 1 blank art pixel on its right and 3 below.
+    Those are taken off the padding, so the gap is measured to the visible hand.
+    The padding also makes a near miss less likely to turn the card over.
+*/
+.arrow {
+    all: unset;
+    box-sizing: content-box;
+    position: absolute;
+    bottom: 0;
+    width: calc(var(--art-pixel) * 16);
+    padding: 10px calc(var(--gap) - var(--art-pixel)) calc(var(--gap) - var(--art-pixel) * 3) 10px;
+}
+.arrow:hover {
+    cursor: crosshair;
+}
+.arrow:focus-visible {
+    outline: thin solid #152b4f;
+    outline-offset: -4px;
+}
+.arrow-previous {
+    left: 0;
+    transform: scaleX(-1);
+}
+.arrow-next {
+    right: 0;
+}
+
+.arrow-image {
+    display: block;
+    width: 100%;
+    image-rendering: pixelated;
 }

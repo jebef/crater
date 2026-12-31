@@ -27,7 +27,7 @@ export default function ReleaseGroupResult({ data, mode }: { data: ReleaseGroup,
     return (
         <>
             <SearchResult
-                img={data.coverUrl}
+                img={data.thumbUrl || data.coverUrl}
                 title={data.title}
                 subTitle={subTitle}
                 onClick={handleClick}

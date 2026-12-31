@@ -1,17 +1,23 @@
 .container {
     width: 100%;
+    display: flex;
+    align-items: baseline;
+}
+
+.title {
+    flex: 1 1 auto;
     font-size: 64px;
     color: black;
     transition: all 0.3s ease-in-out;
 }
 
-.container:active {
+.title:active {
     cursor: crosshair;
     color: blueviolet;
 }
 
 @media (min-width: 768px) {
-    .container:hover {
+    .title:hover {
         cursor: crosshair;
         color: blueviolet;
     }
