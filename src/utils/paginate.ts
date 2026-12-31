@@ -1,5 +1,6 @@
 /**
  * Splits text into pages, breaking between words where possible.
+ * A page ends in "\n" if the next one starts a new line, rather than carrying on the same one.
  *
  * @param fits - whether a piece of text fits on the given page (0 is the first)
  */
@@ -25,8 +26,11 @@ export function paginate(text: string, fits: (text: string, page: number) => boo
             if (space > 0) end = space;
         }
 
-        pages.push(rest.slice(0, end).join("").trim());
-        rest = Array.from(rest.slice(end).join("").trimStart());
+        const page = rest.slice(0, end).join("");
+        const remaining = rest.slice(end).join("");
+        const gap = page.slice(page.trimEnd().length) + remaining.slice(0, remaining.length - remaining.trimStart().length);
+        rest = Array.from(remaining.trimStart());
+        pages.push(page.trim() + (rest.length > 0 && gap.includes("\n") ? "\n" : ""));
     }
 
     return pages.length > 0 ? pages : [""];

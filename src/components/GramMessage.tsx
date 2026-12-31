@@ -16,6 +16,18 @@ export function MessageMeasure({ title, measureRef }: { title: string, measureRe
     );
 }
 
+// Only the paragraph that carries on overleaf gets a full last line
+function PageText({ text, continues }: { text: string, continues: boolean }) {
+    if (!continues) return text;
+    const start = text.lastIndexOf("\n") + 1;
+    return (
+        <>
+            {start > 0 && <div>{text.slice(0, start)}</div>}
+            <div className={styles["continues"]}>{text.slice(start)}</div>
+        </>
+    );
+}
+
 // The art points right, so the previous arrow is mirrored in CSS
 function PageArrow({ direction, onClick }: { direction: "previous" | "next", onClick: () => void }) {
     const handleClick = (e: MouseEvent) => {
@@ -81,12 +93,11 @@ export default function GramMessage({ title, pages, lineHeights, page, onPageCha
             <div
                 className={[
                     styles["crate-description"],
-                    index === 0 && styles["first-page"],
-                    index < pages.length - 1 && styles["continues"]
+                    index === 0 && styles["first-page"]
                 ].filter(Boolean).join(" ")}
                 style={lineHeights && { lineHeight: `${index === 0 ? lineHeights.first : lineHeights.rest}px` }}
             >
-                {pages[index]}
+                <PageText text={pages[index]} continues={index < pages.length - 1 && !pages[index].endsWith("\n")} />
             </div>
             {index > 0 && <PageArrow direction="previous" onClick={() => turnPage(index - 1)} />}
             {index < pages.length - 1 && <PageArrow direction="next" onClick={() => turnPage(index + 1)} />}

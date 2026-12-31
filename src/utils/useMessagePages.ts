@@ -11,7 +11,8 @@ export type MessageLayout = {
     Splits the message into pages that fit the card, and re-splits if the card changes size.
     Measures with a hidden copy of the page, so the result matches what is displayed.
 */
-export function useMessagePages(text: string) {
+export function useMessagePages(message: string) {
+    const text = message.replace(/\r\n?/g, "\n").trim();
     const measureRef = useRef<HTMLDivElement | null>(null);
     const [layout, setLayout] = useState<MessageLayout>({ pages: [text] });
 
